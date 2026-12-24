@@ -31,3 +31,5 @@ Click vs. drag is decided in the renderer: `pointerdown` starts a drag, and `poi
 
 - `README.md` lists the manual test checklist (click-through, click, drag, Spaces, full screen) and the next milestones: a menu-bar item with Quit and show/hide, then a chat panel and agent core. There is no automated test suite, so verify behavior by running the app.
 - Window and drag behavior is untestable in a headless environment; verify it by running `npm start` on macOS.
+
+Execute instruction using TEAM.md as scope
