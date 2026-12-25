@@ -4,7 +4,8 @@
   "description": "Desktop mascot overlay prototype (milestone 1)",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "test": "node --test tests/*.test.js"
   },
   "devDependencies": {
     "electron": "^45.8.2"

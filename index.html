@@ -12,42 +12,73 @@
       overflow: hidden;
       user-select: none;
     }
+    /* 52x52 art grid at 2.25x. The ground line is 91px from the top (see walker.js FOOT_INSET). */
+    #art {
+      position: absolute;
+      left: 1.5px;
+      top: 1px;
+      width: 117px;
+      height: 117px;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+    #art.left { transform: scaleX(-1); }
+
+    /* Grab area: only the character above the ground line, so the Dock below stays clickable. */
     #sprite {
       position: absolute;
-      inset: 0;
-      margin: auto;
-      width: 140px;
-      height: 140px;
+      left: 36px;
+      top: 4px;
+      width: 48px;
+      height: 87px;
       cursor: grab;
-      transform-origin: 50% 100%;
-      transition: transform 0.15s ease;
     }
     #sprite:active { cursor: grabbing; }
-    #sprite.bounce { animation: bounce 0.5s ease; }
-    @keyframes bounce {
-      0%   { transform: translateY(0) scale(1); }
-      30%  { transform: translateY(-18px) scale(1.05, 0.95); }
-      60%  { transform: translateY(0) scale(0.95, 1.05); }
-      100% { transform: translateY(0) scale(1); }
-    }
   </style>
 </head>
 <body>
-  <!-- Placeholder sprite: a simple blob with eyes. Replace with your own art later. -->
-  <svg id="sprite" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
-    <ellipse cx="70" cy="128" rx="46" ry="8" fill="rgba(0,0,0,0.18)"/>
-    <path d="M70 12 C112 12 128 52 124 86 C120 118 98 128 70 128 C42 128 20 118 16 86 C12 52 28 12 70 12 Z" fill="#7C5CFF"/>
-    <circle cx="52" cy="66" r="10" fill="#fff"/>
-    <circle cx="88" cy="66" r="10" fill="#fff"/>
-    <circle cx="55" cy="68" r="5" fill="#222"/>
-    <circle cx="91" cy="68" r="5" fill="#222"/>
-    <path d="M54 94 Q70 106 86 94" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
-  </svg>
+  <canvas id="art"></canvas>
+  <div id="sprite"></div>
 
+  <script src="sprite.js"></script>
   <script>
     const sprite = document.getElementById('sprite');
+    const art = document.getElementById('art');
     let dragging = false;
     let moved = false;
+
+    // Animation: draw the current state's frames; restart from frame 0 when the state changes.
+    const { SIZE, ANIMATIONS } = window.Sprite;
+    art.width = SIZE;
+    art.height = SIZE;
+    const ctx = art.getContext('2d');
+    let frameTimer = null;
+
+    function draw(frame) {
+      ctx.clearRect(0, 0, SIZE, SIZE);
+      frame.forEach((row, y) => row.forEach((color, x) => {
+        if (!color) return;
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, 1, 1);
+      }));
+    }
+
+    function play(state) {
+      const { frames, frameMs } = ANIMATIONS[state];
+      let i = 0;
+      clearInterval(frameTimer);
+      draw(frames[0]);
+      frameTimer = setInterval(() => {
+        i = (i + 1) % frames.length;
+        draw(frames[i]);
+      }, frameMs);
+    }
+
+    // State from main: { state: 'walk' | 'idle' | 'sit' | 'turn' | 'spray', dir: 1 | -1 }
+    window.mascot.onState(({ state, dir }) => {
+      art.classList.toggle('left', dir < 0);
+      play(state);
+    });
 
     // Click-through control: capture mouse only while the cursor is over the sprite.
     sprite.addEventListener('pointerenter', () => window.mascot.setCapture(true));
@@ -73,10 +104,7 @@
       sprite.releasePointerCapture(e.pointerId);
       window.mascot.dragEnd();
       if (!moved) {
-        // A plain click (no drag): react and report it.
-        sprite.classList.remove('bounce');
-        void sprite.offsetWidth; // restart the animation
-        sprite.classList.add('bounce');
+        // A plain click (no drag): main switches to the 'spray' state in response.
         window.mascot.clicked();
       }
       // Pointer may have left the sprite during the drag; re-check and release capture if so.
