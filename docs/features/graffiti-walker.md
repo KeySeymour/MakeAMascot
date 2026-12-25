@@ -9,6 +9,7 @@ The mascot is a pixel-art graffiti artist in a purple hoodie who walks along the
 - Click: shakes the can and sprays a burst of paint for 1.6 seconds, then walks on.
 - Drag: walking pauses. On drop, the artist snaps back to the Dock line at the dropped x, or to the nearest end if dropped past the Dock.
 - Follows the Dock line within about half a second when the reported work area changes, and within about five seconds when Dock icons are added, removed or resized.
+- Hides while an app is full screen and is replaced by the [MaM medallion](full-screen-medallion.md).
 - Only the character above the ground line can be grabbed. Clicks beside or below it reach the desktop and the Dock.
 
 ## Where it lives

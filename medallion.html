@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>MaM medallion</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+    svg { display: block; width: 140px; height: 140px; opacity: 0; transition: opacity 0.4s ease; }
+    svg.on { opacity: 1; transition: none; }
+
+    /* Spray on: disc, then splatter, then letters, then the paint runs. */
+    .on .disc { animation: spray 0.5s ease-out both; }
+    .on .splat { animation: spray 0.35s 0.25s ease-out both; }
+    .on .letter { animation: slap 0.35s ease-out both; transform-box: fill-box; transform-origin: center; }
+    .on .letter:nth-of-type(1) { animation-delay: 0.45s; }
+    .on .letter:nth-of-type(2) { animation-delay: 0.6s; }
+    .on .letter:nth-of-type(3) { animation-delay: 0.75s; }
+    .on .drip { animation: run 1.4s 0.5s ease-out both; transform-box: fill-box; transform-origin: top; }
+    .disc, .splat { transform-origin: 140px 132px; }
+    @keyframes spray {
+      from { opacity: 0; transform: scale(0.6); filter: blur(12px); }
+      to   { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+    @keyframes slap {
+      from { opacity: 0; transform: scale(1.5) rotate(-8deg); filter: blur(6px); }
+      to   { opacity: 1; transform: none; filter: blur(0); }
+    }
+    @keyframes run { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @media (prefers-reduced-motion: reduce) { .on * { animation: none !important; } }
+  </style>
+</head>
+<body>
+  <svg id="medallion" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="fire" gradientUnits="userSpaceOnUse" x1="0" y1="78" x2="0" y2="186">
+        <stop offset="0" stop-color="#ffc400"/>
+        <stop offset="0.45" stop-color="#ff8a2e"/>
+        <stop offset="0.75" stop-color="#ff5a36"/>
+        <stop offset="1" stop-color="#f5141c"/>
+      </linearGradient>
+      <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="60" y1="20" x2="200" y2="250">
+        <stop offset="0" stop-color="#ffd84a"/>
+        <stop offset="0.5" stop-color="#ff7d2a"/>
+        <stop offset="1" stop-color="#d30f1f"/>
+      </linearGradient>
+      <radialGradient id="shade" gradientUnits="userSpaceOnUse" cx="140" cy="120" r="96">
+        <stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity="0.6"/>
+      </radialGradient>
+      <clipPath id="face"><circle cx="140" cy="132" r="91"/></clipPath>
+      <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#fff" flood-opacity="0.75"/>
+      </filter>
+
+      <path id="m1" d="M14 100 L48 74 L68 118 L88 72 L112 82 L106 178 L80 188 L84 132 L70 160 L58 156 L48 126 L46 166 L58 170 L28 190 L18 176 L26 108 Z"/>
+      <path id="a" fill-rule="evenodd" d="M112 114 L156 98 L168 110 L163 160 L176 156 L166 184 L146 174 L122 188 L104 164 L112 142 L142 132 L143 121 L120 130 Z M127 153 L141 148 L140 162 L130 167 Z"/>
+      <path id="m2" d="M172 80 L198 72 L214 118 L236 70 L268 96 L256 106 L258 168 L272 176 L240 190 L234 176 L236 130 L222 160 L210 156 L200 128 L200 168 L210 178 L178 188 L182 98 Z"/>
+    </defs>
+
+    <!-- Paint runs, behind the disc -->
+    <g stroke-linecap="round" fill="none">
+      <g class="drip"><path d="M92 218 V252" stroke="#15101a" stroke-width="13"/><path d="M92 218 V252" stroke="#f0372a" stroke-width="7"/></g>
+      <g class="drip"><path d="M126 230 V270" stroke="#15101a" stroke-width="14"/><path d="M126 230 V270" stroke="#e8202a" stroke-width="8"/></g>
+      <g class="drip"><path d="M171 226 V247" stroke="#15101a" stroke-width="12"/><path d="M171 226 V247" stroke="#d8151f" stroke-width="6"/></g>
+    </g>
+
+    <g class="splat">
+      <g fill="#ff7d2a">
+        <circle cx="28" cy="46" r="5"/><circle cx="17" cy="62" r="2.5"/><circle cx="42" cy="30" r="3"/>
+        <circle cx="246" cy="40" r="4"/><circle cx="260" cy="56" r="2.5"/><circle cx="232" cy="25" r="2"/>
+      </g>
+      <g fill="#e8202a">
+        <circle cx="244" cy="222" r="5"/><circle cx="258" cy="208" r="2.5"/><circle cx="228" cy="240" r="3"/>
+        <circle cx="34" cy="222" r="3.5"/><circle cx="50" cy="238" r="2"/>
+      </g>
+    </g>
+
+    <g class="disc">
+      <g filter="url(#glow)">
+        <circle cx="136" cy="137" r="114" fill="#0b080e"/>
+        <circle cx="140" cy="132" r="113" fill="#0b080e"/>
+      </g>
+      <circle cx="140" cy="132" r="101" fill="none" stroke="url(#rim)" stroke-width="17"/>
+      <!-- Rim: studs, shine and chips -->
+      <circle cx="140" cy="132" r="101" fill="none" stroke="#15101a" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 21.15"/>
+      <path d="M52 78 A103 103 0 0 1 118 32" fill="none" stroke="#fff6c8" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+      <path d="M203 44 l5 9 l-7 4 l5 9 M66 218 l8 -7 l-3 -8 l8 -5" fill="none" stroke="#15101a" stroke-width="2.5"/>
+      <!-- Brick wall -->
+      <g clip-path="url(#face)">
+        <rect x="40" y="32" width="200" height="200" fill="#77777b"/>
+        <g fill="#8a8a8e"><rect x="96" y="42" width="62" height="25"/><rect x="60" y="184" width="62" height="25"/><rect x="190" y="70" width="60" height="25"/></g>
+        <g fill="#67676b"><rect x="162" y="42" width="62" height="25"/><rect x="126" y="184" width="62" height="25"/><rect x="60" y="70" width="62" height="25"/></g>
+        <path d="M40 40 H240 M40 68.5 H240 M40 97 H240 M40 125.5 H240 M40 154 H240 M40 182.5 H240 M40 211 H240 M94 40 V68 M160 40 V68 M124 68 V97 M188 68 V97 M94 182 V211 M124 211 V240 M160 211 V240 M190 182 V211" stroke="#a5a5aa" stroke-width="3" fill="none"/>
+        <!-- Faded old tag -->
+        <path d="M78 60 Q120 44 136 78 T206 62 M96 206 Q140 176 196 212" fill="none" stroke="#3a3a3e" stroke-width="9" stroke-linecap="round" opacity="0.55"/>
+        <circle cx="140" cy="132" r="96" fill="url(#shade)"/>
+      </g>
+      <circle cx="140" cy="132" r="91" fill="none" stroke="#0b080e" stroke-width="5"/>
+    </g>
+
+    <g id="word"></g>
+  </svg>
+
+  <script>
+    // Each letter is stacked: glow and block shadow, fill, shine, cracks.
+    const cracks = {
+      m1: 'M22 134 l9 5 l5 -4 l10 6 M86 100 l8 5 l4 -4 l12 5 M82 160 l10 -4 l5 5 l12 -5 M36 82 l5 9 l-3 5 l6 8',
+      a: 'M112 142 l8 5 l4 6 M158 104 l-6 8 l4 5 l-6 7 M163 146 l-8 -3 l-5 4 l-8 -3',
+      m2: 'M180 134 l9 -4 l4 5 l8 -4 M234 104 l8 6 l6 -4 l10 5 M236 152 l9 4 l4 -5 l10 3 M192 76 l-3 9 l5 4 l-3 8',
+    };
+    const shine = {
+      m1: 'M22 102 L46 82 M91 79 L107 86 M26 176 L30 183',
+      a: 'M119 116 L154 104 M111 164 L117 146',
+      m2: 'M178 84 L194 79 M238 78 L260 96',
+    };
+    document.getElementById('word').innerHTML = ['m1', 'a', 'm2'].map((id) => {
+      const shadow = Array.from({ length: 5 }, (_, i) => `<use href="#${id}" x="${-1.6 * i}" y="${1.4 * i}"/>`).join('');
+      return `<g class="letter">
+        <g filter="url(#glow)" fill="#0b080e" stroke="#0b080e" stroke-width="6" stroke-linejoin="round">${shadow}</g>
+        <use href="#${id}" fill="url(#fire)" stroke="#0b080e" stroke-width="2"/>
+        <path d="${shine[id]}" fill="none" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+        <path d="${cracks[id]}" fill="none" stroke="#2a0a08" stroke-width="1.8" stroke-linejoin="round"/>
+      </g>`;
+    }).join('');
+
+    // Restarts the spray-on animation each time the class is added.
+    window.mascot.onMedallion((visible) => {
+      document.getElementById('medallion').classList.toggle('on', visible);
+    });
+  </script>
+</body>
+</html>

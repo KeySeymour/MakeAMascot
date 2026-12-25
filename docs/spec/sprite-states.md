@@ -15,6 +15,7 @@ Main sends `{ state, dir }` over `mascot:state` whenever either value changes. `
 - x only changes during `walk` or a drag.
 - A drop always resumes in `walk`, between the ends of the Dock.
 - Walking speed must match the stride (45 px/s), so feet do not slide. A test checks this.
+- Entering full screen cancels a drag and stops the walk. Leaving it resumes in `walk` from the same x.
 - A work-area change moves the walk line without changing the state.
 - `spray` frames times frame length must equal `SPRAY_MS` in `walker.js`. A test checks this.
 

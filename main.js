@@ -1,7 +1,9 @@
 const { app, BrowserWindow, ipcMain, screen } = require('electron');
 const path = require('path');
-const { applyMacOverlaySettings } = require('./platform/mac/overlay');
+const { prepareMacOverlayApp, applyMacOverlaySettings } = require('./platform/mac/overlay');
 const { readDockSettings, estimateDockSpan } = require('./platform/mac/dock');
+const { watchFullScreen } = require('./platform/mac/fullscreen');
+const { createMedallion } = require('./medallion');
 const walker = require('./walker');
 
 const SPRITE_SIZE = 120;
@@ -16,6 +18,9 @@ let walk = null; // walker state, see walker.js
 let lastSentState = null;
 let dockSettings = null; // see platform/mac/dock.js
 let dockTimer = null;
+let medallion = null; // stands in for the mascot while an app is full screen
+let fullScreen = false;
+let stopWatching = null;
 
 function currentBounds() {
   const { bounds, workArea } = screen.getPrimaryDisplay();
@@ -59,16 +64,37 @@ function createMascotWindow() {
 
   dockTimer = setInterval(refreshDockSettings, DOCK_READ_MS);
 
+  fullScreen = false;
+  medallion = createMedallion();
+  stopWatching = watchFullScreen(() => screen.getPrimaryDisplay().bounds, setFullScreen);
+
   // Stop all timers so none touches a destroyed window.
   win.on('closed', () => {
     pauseWalking();
     clearInterval(dockTimer);
-    clearInterval(dragTimer);
-    dragTimer = null;
-    dragOffset = null;
+    stopDragging();
+    stopWatching();
+    medallion.destroy();
+    medallion = null;
     walk = null;
     win = null;
   });
+}
+
+// Full screen: swap the mascot for the medallion, and back again.
+function setFullScreen(on) {
+  fullScreen = on;
+  if (on) {
+    pauseWalking();
+    stopDragging();
+    win.setIgnoreMouseEvents(true, { forward: true });
+    win.hide();
+    medallion.show();
+  } else {
+    medallion.hide();
+    win.showInactive();
+    if (walk) returnToDock(); // after showing: macOS moves a window clear of the Dock when it appears
+  }
 }
 
 // Walking: a timer moves the window along the Dock's top edge and tells the renderer its state.
@@ -76,7 +102,7 @@ function startWalking(bounds) {
   const [wx] = win.getPosition();
   walk = walker.createWalker(bounds, wx);
   win.setPosition(Math.round(walk.x), bounds.y);
-  resumeWalkTimer();
+  if (!fullScreen) resumeWalkTimer();
 }
 
 function resumeWalkTimer() {
@@ -104,6 +130,22 @@ function sendStateIfChanged() {
   win.webContents.send('mascot:state', next);
 }
 
+// Put the mascot on the Dock line at its current x and carry on walking.
+function returnToDock() {
+  const [wx] = win.getPosition();
+  walk = walker.reanchor(walk || walker.createWalker(currentBounds(), wx), currentBounds(), wx);
+  win.setPosition(Math.round(walk.x), walk.bounds.y);
+  lastSentState = null;
+  sendStateIfChanged();
+  resumeWalkTimer();
+}
+
+function stopDragging() {
+  clearInterval(dragTimer);
+  dragTimer = null;
+  dragOffset = null;
+}
+
 function pauseWalking() {
   clearInterval(walkTimer);
   walkTimer = null;
@@ -123,7 +165,7 @@ ipcMain.on('mascot:set-capture', (_event, capture) => {
 // Using the global cursor position means the sprite follows the pointer even when it
 // moves faster than the window can keep up, and across monitors. Walking pauses during a drag.
 ipcMain.on('mascot:drag-start', () => {
-  if (!win) return;
+  if (!win || fullScreen) return;
   pauseWalking();
   const cursor = screen.getCursorScreenPoint();
   const [wx, wy] = win.getPosition();
@@ -139,16 +181,8 @@ ipcMain.on('mascot:drag-start', () => {
 
 // On drop, the sprite snaps back onto the Dock line at the dropped x and resumes walking.
 ipcMain.on('mascot:drag-end', () => {
-  clearInterval(dragTimer);
-  dragTimer = null;
-  dragOffset = null;
-  if (!win) return;
-  const [wx] = win.getPosition();
-  walk = walker.reanchor(walk || walker.createWalker(currentBounds(), wx), currentBounds(), wx);
-  win.setPosition(Math.round(walk.x), walk.bounds.y);
-  lastSentState = null;
-  sendStateIfChanged();
-  resumeWalkTimer();
+  stopDragging();
+  if (win && !fullScreen) returnToDock();
 });
 
 ipcMain.on('mascot:clicked', () => {
@@ -156,6 +190,8 @@ ipcMain.on('mascot:clicked', () => {
   console.log('mascot clicked');
   if (walk) walk = walker.spray(walk);
 });
+
+prepareMacOverlayApp();
 
 app.whenReady().then(async () => {
   await refreshDockSettings();
