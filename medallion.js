@@ -1,11 +1,12 @@
-// The "MaM" medallion: a click-through window in the bottom-right corner, shown during full screen.
+// The "MaM" medallion: a window in the bottom-right corner, shown during full screen. Clicking the
+// medallion opens it and the artist climbs out (see medallion-scene.js).
 const { BrowserWindow, screen } = require('electron');
 const path = require('path');
 const { applyMacOverlaySettings } = require('./platform/mac/overlay');
 const { cornerPosition } = require('./corner');
 
-const SIZE = 70; // the medallion itself is about 60px; the rest is room for drips and splatter
-const MARGIN = 16;
+const SIZE = 120; // room for the standing artist; medallion.html places the 70px artwork inside
+const MARGIN = 0; // the page keeps its own distance from the screen edges
 const FADE_MS = 400; // matches the fade in medallion.html
 
 function createMedallion() {
@@ -18,6 +19,8 @@ function createMedallion() {
     hasShadow: false,
     resizable: false,
     focusable: false,
+    type: 'panel', // clicking it does not take focus from the full-screen app
+    acceptFirstMouse: true,
     skipTaskbar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -25,7 +28,9 @@ function createMedallion() {
       nodeIntegration: false,
     },
   });
-  win.setIgnoreMouseEvents(true);
+  // Click-through except over the medallion or the artist; the page says when (mascot:set-capture).
+  const ignoreMouse = () => win.setIgnoreMouseEvents(true, { forward: true });
+  ignoreMouse();
   applyMacOverlaySettings(win);
 
   let visible = false;
@@ -46,6 +51,7 @@ function createMedallion() {
     hide() {
       clearTimeout(hideTimer);
       visible = false;
+      ignoreMouse();
       send();
       hideTimer = setTimeout(() => win.hide(), FADE_MS);
     },

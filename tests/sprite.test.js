@@ -7,8 +7,8 @@ const walker = require('../walker');
 
 const lowestRow = (frame) => frame.findLastIndex((row) => row.some(Boolean));
 
-test('every walker state has an animation', () => {
-  assert.deepEqual(Object.keys(ANIMATIONS).sort(), ['idle', 'sit', 'spray', 'turn', 'walk']);
+test('every walker state and medallion step has an animation', () => {
+  assert.deepEqual(Object.keys(ANIMATIONS).sort(), ['crawl', 'idle', 'rise', 'sit', 'spray', 'turn', 'walk']);
 });
 
 test('every frame is a full grid of valid colors', () => {
@@ -24,7 +24,7 @@ test('every frame is a full grid of valid colors', () => {
 });
 
 test('standing frames touch the ground line and only seated legs go well below it', () => {
-  for (const name of ['walk', 'idle', 'turn', 'spray']) {
+  for (const name of ['walk', 'idle', 'turn', 'spray', 'rise']) {
     ANIMATIONS[name].frames.forEach((frame, i) => {
       // Row GROUND itself is the outline under the soles.
       assert.equal(lowestRow(frame), GROUND, `${name} ${i}`);

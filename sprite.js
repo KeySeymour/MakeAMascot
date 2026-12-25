@@ -279,16 +279,22 @@
     });
   }
 
-  function turnFrame() {
+  // Facing the viewer. dy lowers the body into a crouch, with the knees pushed outward.
+  function frontFrame(dy) {
     const grid = makeGrid();
     part(grid, (l) => {
-      for (const x of [CX - 4, CX + 1]) {
-        stamp(l, new Array(10).fill('jjjJ'), x, 27);
+      const spread = Math.min(3, Math.ceil(dy / 2));
+      for (const [x, side] of [[CX - 4, -1], [CX + 1, 1]]) {
+        const rows = ANKLE_Y - 27 - dy;
+        for (let j = 0; j < rows; j++) {
+          const bulge = Math.round(Math.sin(((j + 1) / (rows + 1)) * Math.PI) * spread);
+          stamp(l, ['jjjJ'], x + side * bulge, 27 + dy + j);
+        }
         stamp(l, ['HHHH', 'hHHd', 'wwww'], x, ANKLE_Y);
       }
     });
-    part(grid, (l) => stamp(l, TORSO_FRONT, CX - 6, 15));
-    part(grid, (l) => stamp(l, HEAD_FRONT, CX - 7, 2));
+    part(grid, (l) => stamp(l, TORSO_FRONT, CX - 6, 15 + dy));
+    part(grid, (l) => stamp(l, HEAD_FRONT, CX - 7, 2 + dy));
     return grid;
   }
 
@@ -326,18 +332,79 @@
     return grid;
   }
 
+  // The medallion's dark doorway in grid cells; medallion.html draws it at the same place.
+  const DOORWAY = { x: 26, y: 26, radius: 12.4 };
+
+  // Hides what is still inside the doorway and darkens it; light runs from 0 (dark) to 1.
+  function insideDoorway(grid, light) {
+    const fade = (color) => '#' + [1, 3, 5].map((i) => (
+      Math.round(parseInt(color.slice(i, i + 2), 16) * light).toString(16).padStart(2, '0'))).join('');
+    return grid.map((row, y) => row.map((color, x) => (
+      color && Math.hypot(x - DOORWAY.x, y - DOORWAY.y) < DOORWAY.radius ? fade(color) : null)));
+  }
+
+  // Crawling out toward the viewer, head first. headY: top of the hood. hands: [left, right] rows.
+  // inside: how lit he is while the doorway still hides part of him; omitted once he is out.
+  const CRAWL = [
+    { headY: 31, inside: 0.45 },
+    { headY: 27, inside: 0.7 },
+    { headY: 24, inside: 0.9, hands: [36, null] },
+    { headY: 22, inside: 1, hands: [36, 36] },
+    { headY: 20, inside: 1, hands: [36, 36], body: true },
+    { headY: 21, hands: [38, 36], body: true },
+    { headY: 22, hands: [38, 38], body: true, knees: true },
+    { headY: 21, hands: [38, 38], body: true, knees: true },
+  ];
+
+  function crawlFrame(i) {
+    const { headY, inside, hands = [], body, knees } = CRAWL[i];
+    let grid = makeGrid();
+    if (knees) {
+      part(grid, (l) => {
+        stamp(l, ['.jjjj', 'jjjjJ', 'jjjjJ', 'jjjJJ'], CX - 7, GROUND - 4);
+        stamp(l, ['jjjj.', 'jjjjJ', 'jjjjJ', 'jjjJJ'], CX + 2, GROUND - 4);
+      });
+    }
+    if (body) {
+      part(grid, (l) => stamp(l, ['.rrrrrrrr.', 'rrrrrrrrrR', 'rrRRRRRRrR', 'rrrrrrrrrR'], CX - 5, headY - 3));
+      part(grid, (l) => stamp(l, [
+        '...HHHHHHHHHHHH...', '.hHHHHHHHHHHHHHHd.', 'hHHHHHHHHHHHHHHHHd', 'hHHHHHHHHHHHHHHHHd',
+        'hHHHHHHHHHHHHHHHdd', '.HHHHHHHHHHHHHHdd.', '..dHHHHHHHHHHHdd..', '...dddddddddddd...',
+      ], CX - 9, headY + 5));
+    }
+    part(grid, (l) => stamp(l, HEAD_FRONT, CX - 7, headY));
+    if (inside) grid = insideDoorway(grid, inside);
+
+    // Hands grip the doorway's edge, then the ground; always in front of everything.
+    hands.forEach((y, n) => {
+      if (y === null) return;
+      const side = n === 0 ? -1 : 1;
+      const x = CX + side * 10;
+      part(grid, (l) => {
+        if (body) limb(l, { x: CX + side * 8, y: headY + 9 }, { x, y: y - 1 }, 4, PALETTE.H, PALETTE.d);
+        else stamp(l, ['HHHd', 'dddd'], x - 1, y - 2);
+        stamp(l, ['ssss', 'sSsS'], x - 1, y);
+      });
+    });
+    return grid;
+  }
+
   const build = (count, draw) => Array.from({ length: count }, (_, i) => draw(i, count));
 
+  // once: hold the last frame instead of looping.
   // frameMs * frames.length for 'spray' must equal SPRAY_MS in walker.js (checked by the tests).
   const ANIMATIONS = {
     walk: { frameMs: 125, frames: build(8, walkFrame) },
     idle: { frameMs: 350, frames: build(4, idleFrame) },
     sit: { frameMs: 160, frames: build(8, sitFrame) },
-    turn: { frameMs: 250, frames: build(1, turnFrame) },
-    spray: { frameMs: 100, frames: build(16, sprayFrame) },
+    turn: { frameMs: 250, frames: [frontFrame(0)] },
+    spray: { once: true, frameMs: 100, frames: build(16, sprayFrame) },
+    // Used only when he climbs out of the medallion.
+    crawl: { once: true, frameMs: 150, frames: build(CRAWL.length, crawlFrame) },
+    rise: { once: true, frameMs: 150, frames: [6, 4, 2, 0].map(frontFrame) },
   };
 
-  const api = { SIZE, GROUND, ANIMATIONS };
+  const api = { SIZE, GROUND, DOORWAY, ANIMATIONS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Sprite = api;
 })(typeof window === 'undefined' ? globalThis : window);

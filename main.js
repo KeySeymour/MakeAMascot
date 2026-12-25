@@ -152,12 +152,14 @@ function pauseWalking() {
 }
 
 // Renderer asks to capture or release mouse events (hover over the sprite).
-ipcMain.on('mascot:set-capture', (_event, capture) => {
-  if (!win) return;
+// Both the mascot and the medallion send this, so act on whichever window asked.
+ipcMain.on('mascot:set-capture', (event, capture) => {
+  const sender = BrowserWindow.fromWebContents(event.sender);
+  if (!sender) return;
   if (capture) {
-    win.setIgnoreMouseEvents(false);
+    sender.setIgnoreMouseEvents(false);
   } else {
-    win.setIgnoreMouseEvents(true, { forward: true });
+    sender.setIgnoreMouseEvents(true, { forward: true });
   }
 });
 

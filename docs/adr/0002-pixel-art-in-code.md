@@ -19,4 +19,4 @@ Draw an original character in `sprite.js`. The head, torso, backpack and can are
 ## Consequences
 
 - Colors and poses can be changed in one file, and tests can check every frame.
-- Detailed redraws are harder than in a pixel editor. If the art grows much, move to sprite sheets; only `sprite.js` and `play()` in `index.html` would change.
+- Detailed redraws are harder than in a pixel editor. If the art grows much, move to sprite sheets; only `sprite.js` and `sprite-player.js` would change.

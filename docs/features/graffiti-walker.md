@@ -19,7 +19,8 @@ The mascot is a pixel-art graffiti artist in a purple hoodie who walks along the
 - `platform/mac/dock.js`: reads Dock settings and estimates the Dock's ends.
 - `main.js`: runs the timers, moves the window, sends state to the renderer.
 - `preload.js`: `window.mascot.onState` receives `{ state, dir }`.
-- `index.html`: plays the frames on a canvas and handles the pointer.
+- `sprite-player.js`: plays the frames on a canvas.
+- `index.html`: the mascot's page; handles the pointer.
 - `tests/`: run with `npm test`.
 
 See the [sprite states spec](../spec/sprite-states.md), [ADR 0001](../adr/0001-dock-edge-walker.md), [ADR 0002](../adr/0002-pixel-art-in-code.md) and [ADR 0003](../adr/0003-estimate-dock-width.md).

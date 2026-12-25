@@ -41,38 +41,14 @@
   <div id="sprite"></div>
 
   <script src="sprite.js"></script>
+  <script src="sprite-player.js"></script>
   <script>
     const sprite = document.getElementById('sprite');
     const art = document.getElementById('art');
     let dragging = false;
     let moved = false;
 
-    // Animation: draw the current state's frames; restart from frame 0 when the state changes.
-    const { SIZE, ANIMATIONS } = window.Sprite;
-    art.width = SIZE;
-    art.height = SIZE;
-    const ctx = art.getContext('2d');
-    let frameTimer = null;
-
-    function draw(frame) {
-      ctx.clearRect(0, 0, SIZE, SIZE);
-      frame.forEach((row, y) => row.forEach((color, x) => {
-        if (!color) return;
-        ctx.fillStyle = color;
-        ctx.fillRect(x, y, 1, 1);
-      }));
-    }
-
-    function play(state) {
-      const { frames, frameMs } = ANIMATIONS[state];
-      let i = 0;
-      clearInterval(frameTimer);
-      draw(frames[0]);
-      frameTimer = setInterval(() => {
-        i = (i + 1) % frames.length;
-        draw(frames[i]);
-      }, frameMs);
-    }
+    const play = window.createSpritePlayer(art);
 
     // State from main: { state: 'walk' | 'idle' | 'sit' | 'turn' | 'spray', dir: 1 | -1 }
     window.mascot.onState(({ state, dir }) => {
