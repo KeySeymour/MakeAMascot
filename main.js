@@ -1,20 +1,30 @@
 const { app, BrowserWindow, ipcMain, screen } = require('electron');
 const path = require('path');
 const { applyMacOverlaySettings } = require('./platform/mac/overlay');
+const { readDockSettings, estimateDockSpan } = require('./platform/mac/dock');
 const walker = require('./walker');
 
-const SPRITE_SIZE = 160;
+const SPRITE_SIZE = 120;
 const WALK_TICK_MS = 16;
 const BOUNDS_CHECK_MS = 500; // how often to look for a moved, resized or hidden Dock
+const DOCK_READ_MS = 5000; // how often to re-read the Dock's settings for its width
 let win = null;
 let dragTimer = null;
 let dragOffset = null;
 let walkTimer = null;
 let walk = null; // walker state, see walker.js
 let lastSentState = null;
+let dockSettings = null; // see platform/mac/dock.js
+let dockTimer = null;
 
 function currentBounds() {
-  return walker.walkBounds(screen.getPrimaryDisplay().workArea, SPRITE_SIZE);
+  const { bounds, workArea } = screen.getPrimaryDisplay();
+  return walker.walkBounds(workArea, SPRITE_SIZE, estimateDockSpan(dockSettings, bounds));
+}
+
+async function refreshDockSettings() {
+  // Keep the last good reading if this one fails.
+  dockSettings = (await readDockSettings()) || dockSettings;
 }
 
 function createMascotWindow() {
@@ -24,7 +34,7 @@ function createMascotWindow() {
   win = new BrowserWindow({
     width: SPRITE_SIZE,
     height: SPRITE_SIZE,
-    x: bounds.minX + Math.round((bounds.maxX - bounds.minX) * 0.85),
+    x: Math.round(bounds.minX) + Math.round((bounds.maxX - bounds.minX) * 0.85),
     y: bounds.y,
     transparent: true,
     frame: false,
@@ -47,9 +57,12 @@ function createMascotWindow() {
   win.loadFile(path.join(__dirname, 'index.html'));
   win.webContents.on('did-finish-load', () => startWalking(currentBounds()));
 
-  // Stop both timers so neither touches a destroyed window.
+  dockTimer = setInterval(refreshDockSettings, DOCK_READ_MS);
+
+  // Stop all timers so none touches a destroyed window.
   win.on('closed', () => {
     pauseWalking();
+    clearInterval(dockTimer);
     clearInterval(dragTimer);
     dragTimer = null;
     dragOffset = null;
@@ -144,7 +157,8 @@ ipcMain.on('mascot:clicked', () => {
   if (walk) walk = walker.spray(walk);
 });
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  await refreshDockSettings();
   createMascotWindow();
 
   app.on('activate', () => {

@@ -12,13 +12,13 @@
       overflow: hidden;
       user-select: none;
     }
-    /* 52x52 art grid at 3x. The ground line is 122px from the top (see walker.js FOOT_INSET). */
+    /* 52x52 art grid at 2.25x. The ground line is 91px from the top (see walker.js FOOT_INSET). */
     #art {
       position: absolute;
-      left: 2px;
-      top: 2px;
-      width: 156px;
-      height: 156px;
+      left: 1.5px;
+      top: 1px;
+      width: 117px;
+      height: 117px;
       image-rendering: pixelated;
       pointer-events: none;
     }
@@ -27,10 +27,10 @@
     /* Grab area: only the character above the ground line, so the Dock below stays clickable. */
     #sprite {
       position: absolute;
-      left: 48px;
-      top: 6px;
-      width: 64px;
-      height: 116px;
+      left: 36px;
+      top: 4px;
+      width: 48px;
+      height: 87px;
       cursor: grab;
     }
     #sprite:active { cursor: grabbing; }

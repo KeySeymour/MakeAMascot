@@ -1,7 +1,7 @@
 // Pure walking logic for the mascot. No Electron imports, so it can be unit-tested.
 // Coordinates are screen pixels. The walker moves along one horizontal line (the Dock's top edge).
 
-const WALK_SPEED = 60; // px per second
+const WALK_SPEED = 45; // px per second; matches the stride in sprite.js so feet do not slide
 const SIT_CHANCE_PER_SEC = 0.15; // chance per second of starting to sit while walking
 const SIT_MIN_MS = 2000;
 const SIT_MAX_MS = 4000;
@@ -11,13 +11,19 @@ const IDLE_MAX_MS = 3000;
 const TURN_MS = 250; // pause facing the viewer while turning at an edge
 const SPRAY_MS = 1600; // length of the click reaction; matches the 'spray' frames in sprite.js
 // Window pixels below the ground line. Seated legs dangle into this space, over the Dock.
-const FOOT_INSET = 38;
+const FOOT_INSET = 29;
+const BODY_HALF = 24; // from the character's center to where it must stop short of an edge, in px
 
 // Where the sprite window should sit so its feet rest on the Dock's top edge.
 // workArea excludes the Dock and menu bar, so its bottom edge is the Dock's top when the Dock is at the bottom.
-function walkBounds(workArea, spriteSize) {
-  const minX = workArea.x;
-  const maxX = workArea.x + workArea.width - spriteSize;
+// span is the Dock's { left, right } edges. Without one, the walk covers the whole work area.
+function walkBounds(workArea, spriteSize, span = null) {
+  let minX = workArea.x;
+  let maxX = workArea.x + workArea.width - spriteSize;
+  if (span) {
+    minX = Math.max(minX, span.left + BODY_HALF - spriteSize / 2);
+    maxX = Math.min(maxX, span.right - BODY_HALF - spriteSize / 2);
+  }
   const y = workArea.y + workArea.height - spriteSize + FOOT_INSET;
   return { minX, maxX: Math.max(minX, maxX), y };
 }
@@ -93,6 +99,7 @@ module.exports = {
   TURN_MS,
   SPRAY_MS,
   FOOT_INSET,
+  BODY_HALF,
   walkBounds,
   clampX,
   createWalker,

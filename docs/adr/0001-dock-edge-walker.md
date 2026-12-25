@@ -24,5 +24,6 @@ The mascot must walk across the screen on top of the Dock. The window already mo
 
 - Movement is testable without a display.
 - Position only changes in one place, which keeps drag and walk consistent.
+- The horizontal limits come from [ADR 0003](0003-estimate-dock-width.md).
 - The work area is re-read every 500 ms, so the line follows Dock changes.
 - Dock position is assumed to be at the bottom. Supporting a side Dock means reading the Dock's side and a vertical walk; that is a later decision.

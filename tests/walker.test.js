@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const walker = require('../walker');
 
-const SIZE = 160;
+const SIZE = 120;
 const workArea = { x: 0, y: 25, width: 1440, height: 800 };
 
 // Deterministic random source for tests.
@@ -150,4 +150,23 @@ test('rebound follows a Dock change without interrupting the current state', () 
   assert.equal(r.x, next.maxX);
   assert.equal(r.state, 'sit');
   assert.equal(r.remainingMs, 700);
+});
+
+test('walkBounds keeps the body between the ends of the Dock', () => {
+  const b = walker.walkBounds(workArea, SIZE, { left: 100, right: 1340 });
+  assert.equal(b.minX + SIZE / 2 - walker.BODY_HALF, 100);
+  assert.equal(b.maxX + SIZE / 2 + walker.BODY_HALF, 1340);
+});
+
+test('walkBounds stays on screen when the Dock is as wide as the display', () => {
+  const b = walker.walkBounds(workArea, SIZE, { left: 0, right: 1440 });
+  assert.equal(b.minX, 0);
+  assert.equal(b.maxX, 1440 - SIZE);
+});
+
+test('a drop past the end of the Dock snaps back to the nearest end', () => {
+  const b = walker.walkBounds(workArea, SIZE, { left: 300, right: 1100 });
+  const w = walker.createWalker(b, 600, never);
+  assert.equal(walker.reanchor(w, b, 0).x, b.minX);
+  assert.equal(walker.reanchor(w, b, 1400).x, b.maxX);
 });

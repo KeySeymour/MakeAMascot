@@ -330,7 +330,7 @@
 
   // frameMs * frames.length for 'spray' must equal SPRAY_MS in walker.js (checked by the tests).
   const ANIMATIONS = {
-    walk: { frameMs: 100, frames: build(8, walkFrame) },
+    walk: { frameMs: 125, frames: build(8, walkFrame) },
     idle: { frameMs: 350, frames: build(4, idleFrame) },
     sit: { frameMs: 160, frames: build(8, sitFrame) },
     turn: { frameMs: 250, frames: build(1, turnFrame) },
