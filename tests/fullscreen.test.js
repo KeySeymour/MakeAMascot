@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { isFullScreen } = require('../platform/mac/fullscreen');
 const { cornerPosition } = require('../corner');
 
@@ -46,8 +48,8 @@ test('a full-screen app on another display is ignored', () => {
 });
 
 test('the medallion sits in the bottom-right corner, including on an offset display', () => {
-  assert.deepEqual(cornerPosition(display, 140, 16), { x: 1284, y: 744 });
-  assert.deepEqual(cornerPosition({ ...display, x: -1440, y: 100 }, 140, 16), { x: -156, y: 844 });
+  assert.deepEqual(cornerPosition(display, 70, 16), { x: 1354, y: 814 });
+  assert.deepEqual(cornerPosition({ ...display, x: -1440, y: 100 }, 70, 16), { x: -86, y: 914 });
 });
 
 // Recorded from real Chrome: tab strip, toolbar, a combined top strip, then the page.
@@ -67,4 +69,10 @@ test('Chrome stays full screen while the menu bar pushes its windows down', () =
 
 test('stacked windows with a gap between them are not full screen', () => {
   assert.equal(isFullScreen([win(0, 0, 0, 1440, 100), win(0, 0, 200, 1440, 700)], display), false);
+});
+
+test('the medallion artwork is the same size as its window', () => {
+  const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+  const size = read('medallion.js').match(/const SIZE = (\d+)/)[1];
+  assert.ok(read('medallion.html').includes(`width: ${size}px; height: ${size}px;`));
 });

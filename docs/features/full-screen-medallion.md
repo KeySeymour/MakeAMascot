@@ -4,7 +4,7 @@ While an app is full screen on the main display, the graffiti artist disappears 
 
 ## Behavior
 
-- About 120 px wide in a 140 px window, 16 px from the screen's corner. The extra room is for drips and splatter.
+- About 60 px wide in a 70 px window, 16 px from the screen's corner. The extra room is for drips and splatter.
 - Clicks pass straight through it.
 - Split View counts as full screen. A maximized window does not.
 - Stays put when the menu bar or Dock is briefly revealed by pointing at a screen edge.

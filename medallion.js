@@ -4,7 +4,7 @@ const path = require('path');
 const { applyMacOverlaySettings } = require('./platform/mac/overlay');
 const { cornerPosition } = require('./corner');
 
-const SIZE = 140; // the medallion itself is about 120px; the rest is room for drips and splatter
+const SIZE = 70; // the medallion itself is about 60px; the rest is room for drips and splatter
 const MARGIN = 16;
 const FADE_MS = 400; // matches the fade in medallion.html
 
